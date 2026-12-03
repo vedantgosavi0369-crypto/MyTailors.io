@@ -187,6 +187,18 @@ export function getStoredFeedback(): FitFeedback[] {
   }
 }
 
+export function exportLocalData(): { profiles: UserProfile[]; history: SearchHistoryItem[]; feedback: FitFeedback[] } {
+  return { profiles: getStoredProfiles(), history: getSearchHistory(), feedback: getStoredFeedback() };
+}
+
+export function deleteLocalData(): void {
+  if (typeof window === 'undefined') return;
+  localStorage.removeItem(PROFILES_KEY);
+  localStorage.removeItem(ACTIVE_PROFILE_KEY);
+  localStorage.removeItem(HISTORY_KEY);
+  localStorage.removeItem(FEEDBACK_KEY);
+}
+
 export function addStoredFeedback(feedback: FitFeedback): void {
   if (typeof window === 'undefined') return;
   const list = getStoredFeedback();

@@ -17,6 +17,7 @@ import {
 import { Unit, UserProfile } from '@/types';
 import { useAuth } from '@/context/AuthContext';
 import { AuthModal } from '@/components/AuthModal';
+import { isOutfitSearchEnabled } from '@/lib/feature-flags';
 
 interface HeaderProps {
   activeTab?: 'fitting' | 'outfits';
@@ -52,6 +53,7 @@ export const Header: React.FC<HeaderProps> = ({
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const { user } = useAuth();
+  const outfitSearchEnabled = isOutfitSearchEnabled();
 
   return (
     <>
@@ -83,7 +85,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Primary App Navigation Tabs */}
           <nav aria-label="Main Navigation" className="hidden md:flex items-center gap-1 rounded-full border border-[#2d2924] bg-[#141419]/90 p-1 backdrop-blur-md shadow-inner">
-            <button
+            {outfitSearchEnabled && <button
               type="button"
               onClick={() => onSelectTab?.('fitting')}
               className={`flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium tracking-wide transition-all ${
@@ -94,7 +96,7 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <Layers className="h-3.5 w-3.5" />
               <span>Fit Atelier</span>
-            </button>
+            </button>}
             <button
               type="button"
               onClick={() => onSelectTab?.('outfits')}

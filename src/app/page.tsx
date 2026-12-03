@@ -31,7 +31,10 @@ import {
   addSearchHistory,
   clearSearchHistory,
   addStoredFeedback,
+  deleteLocalData,
+  exportLocalData,
 } from '@/lib/storage';
+import { getSupabaseClient } from '@/lib/supabase';
 import { matchSize } from '@/lib/matching-engine';
 import { DEMO_GARMENT_PRODUCTS } from '@/lib/constants';
 import { isOutfitSearchEnabled } from '@/lib/feature-flags';
@@ -321,6 +324,23 @@ export default function Home() {
     } catch (err) {
       console.error('Failed to submit feedback to server:', err);
     }
+  };
+
+  const handleExportData = () => {
+    const blob = new Blob([JSON.stringify(exportLocalData(), null, 2)], { type: 'application/json' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `mytailors-data-${new Date().toISOString().slice(0, 10)}.json`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  };
+
+  const handleDeleteData = async () => {
+    if (!window.confirm('Delete all saved profiles, history, and feedback? This cannot be undone.')) return;
+    deleteLocalData();
+    const client = getSupabaseClient();
+    if (client) await client.rpc('delete_my_data');
+    window.location.reload();
   };
 
   // Navigation Tab Change with smooth scroll
@@ -708,6 +728,12 @@ export default function Home() {
               className="hover:text-[#f4efea] transition-colors"
             >
               Voice Fitting
+            </button>
+            <button onClick={handleExportData} className="hover:text-[#f4efea] transition-colors">
+              Export Data
+            </button>
+            <button onClick={handleDeleteData} className="hover:text-[#e08a8a] transition-colors">
+              Delete My Data
             </button>
           </div>
         </div>

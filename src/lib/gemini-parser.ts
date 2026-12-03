@@ -2,6 +2,8 @@ import * as cheerio from 'cheerio';
 import { GoogleGenAI, Type } from '@google/genai';
 import { GarmentProduct, GarmentSize, GarmentType } from '@/types';
 import { DEMO_GARMENT_PRODUCTS } from './constants';
+import { fetchPublicHtml } from './pipeline/fetch';
+import { parseStructuredProduct } from './pipeline/structured';
 
 export type ParseSource = 'gemini' | 'cheerio' | 'synthetic';
 
@@ -700,21 +702,34 @@ export async function parseProductWithFallback(options: ParseProductRequest): Pr
       pageTitle = slug.charAt(0).toUpperCase() + slug.slice(1);
 
       if (!fetchedHtml) {
-        const response = await fetch(cleanUrl, {
-          headers: {
-            'User-Agent':
-              'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-            Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-          },
-          signal: AbortSignal.timeout(timeoutMs),
-        });
-        if (response.ok) {
-          fetchedHtml = await response.text();
-        }
+        fetchedHtml = (await fetchPublicHtml(cleanUrl, { timeoutMs })).html;
       }
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : String(err);
       console.warn('[URL Fetch Warning]:', message);
+    }
+  }
+
+  // Structured data is deterministic and cheaper than Gemini. Use it before
+  // sending any page text to the model.
+  if (fetchedHtml) {
+    const structured = parseStructuredProduct(fetchedHtml);
+    if (structured && structured.sizes.length > 0) {
+      const product: GarmentProduct = {
+        id: `garment-${Date.now()}`,
+        url: cleanUrl || 'https://example.com/product',
+        title: structured.title,
+        brand: structured.brand,
+        imageUrl: structured.imageUrl,
+        garmentType: structured.garmentType,
+        availableSizes: structured.sizes,
+        hasPublishedMeasurements: true,
+        dataSource: 'json_ld',
+        measurementBasis: structured.basis,
+        completeness: 1,
+        notes: 'Measurements extracted from JSON-LD structured data.',
+      };
+      return { success: true, source: 'cheerio', brand: product.brand, category: product.garmentType, sizes: product.availableSizes, product };
     }
   }
 
@@ -796,31 +811,10 @@ export async function parseProductWithFallback(options: ParseProductRequest): Pr
   }
 
   // --------------------------------------------------------------------------
-  // TIER 3: Synthetic Sizing Mock Fallback
+  // TIER 3: Explicit manual-entry fallback. Never invent measurements.
   // --------------------------------------------------------------------------
   const combinedContext = `${cleanText} ${cleanUrl} ${pageTitle}`.trim();
   const category = detectGarmentType(combinedContext);
-  const syntheticSizes = generateSyntheticSizes(category);
-
-  const fallbackTitle = pageTitle || (cleanText ? cleanText.slice(0, 40).trim() : 'Garment Product');
-  const product: GarmentProduct = {
-    id: `garment-${Date.now()}`,
-    url: cleanUrl || 'https://example.com/product',
-    title: fallbackTitle,
-    brand: domainBrand,
-    garmentType: category,
-    availableSizes: syntheticSizes,
-    hasPublishedMeasurements: false,
-    dataSource: 'cached',
-    notes: 'Brand size chart not published or unextractable. Standard synthetic grading estimates provided.',
-  };
-
-  return {
-    success: true,
-    source: 'synthetic',
-    brand: product.brand,
-    category: product.garmentType,
-    sizes: product.availableSizes,
-    product,
-  };
+  const fetchCode = cleanUrl && !fetchedHtml ? 'FETCH_BLOCKED' : 'PARSE_FAILED';
+  throw Object.assign(new Error(`NEEDS_MANUAL_ENTRY: ${fetchCode}. No verified garment measurements were found.`), { code: fetchCode, category, brand: domainBrand });
 }
