@@ -16,10 +16,10 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'VÉLORÉ × trialRoom.ai — Bespoke Garment Fit Atelier',
+  title: 'MyTailors — Perfect Fit Size Finder',
   description:
-    'Haute couture & ready-to-wear sizing engine. Deterministic ease calculations and AI-driven sizing crafted for the modern wardrobe.',
-  keywords: ['size finder', 'clothing fit', 'luxury fashion', 'trial room', 'ai fashion', 'size calculator'],
+    'Compare your body measurements with real garment measurements and find a better clothing size.',
+  keywords: ['size finder', 'clothing fit', 'garment measurements', 'MyTailors'],
 };
 
 export default function RootLayout({

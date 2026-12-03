@@ -34,6 +34,7 @@ import {
 } from '@/lib/storage';
 import { matchSize } from '@/lib/matching-engine';
 import { DEMO_GARMENT_PRODUCTS } from '@/lib/constants';
+import { isOutfitSearchEnabled } from '@/lib/feature-flags';
 import {
   AlertCircle,
   RefreshCw,
@@ -47,6 +48,7 @@ import {
 } from 'lucide-react';
 
 export default function Home() {
+  const outfitSearchEnabled = isOutfitSearchEnabled();
   const [activeTab, setActiveTab] = useState<'fitting' | 'outfits'>('fitting');
   const [profiles, setProfiles] = useState<UserProfile[]>([]);
   const [activeProfileId, setActiveId] = useState<string>('');
@@ -391,7 +393,7 @@ export default function Home() {
               </p>
 
               <div className="flex flex-wrap items-center gap-4 pt-2">
-                <button
+             {outfitSearchEnabled && <button
                   type="button"
                   onClick={() => handleSelectTab('fitting')}
                   className={`flex items-center gap-2.5 rounded-full px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.15em] transition-all shadow-xl ${
@@ -403,9 +405,9 @@ export default function Home() {
                   <Layers className="h-4 w-4" />
                   <span>Evaluate Fit</span>
                   <ArrowRight className="h-4 w-4" />
-                </button>
+             </button>}
 
-                <button
+                {outfitSearchEnabled && <button
                   type="button"
                   onClick={() => handleSelectTab('outfits')}
                   className={`flex items-center gap-2 rounded-full px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.15em] transition-all ${
@@ -416,16 +418,16 @@ export default function Home() {
                 >
                   <Search className="h-4 w-4 text-[#c5a880]" />
                   <span>Search Outfits</span>
-                </button>
+                </button>}
 
-                <button
+             {outfitSearchEnabled && <button
                   type="button"
                   onClick={() => setIsVoiceModalOpen(true)}
                   className="flex items-center gap-2 rounded-full border border-[#2d2924] bg-[#0e0e12] px-6 py-3.5 text-xs font-medium uppercase tracking-[0.15em] text-[#a8a196] hover:border-[#c5a880]/40 hover:text-[#f4efea] hover:bg-[#141419] transition-all"
                 >
                   <Mic className="h-4 w-4 text-[#c5a880]" />
                   <span>Voice Assistant</span>
-                </button>
+             </button>}
               </div>
             </div>
 
@@ -506,7 +508,7 @@ export default function Home() {
       <div className="sticky top-20 z-30 border-b border-[#23201c] bg-[#09090b]/95 backdrop-blur-xl">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <button
+            {outfitSearchEnabled && <button
               type="button"
               onClick={() => handleSelectTab('fitting')}
               className={`flex items-center gap-2 rounded-full px-5 py-2 text-xs font-semibold uppercase tracking-[0.15em] transition-all ${
@@ -517,9 +519,9 @@ export default function Home() {
             >
               <Layers className="h-3.5 w-3.5" />
               <span>Fit Atelier</span>
-            </button>
+            </button>}
 
-            <button
+            {outfitSearchEnabled && <button
               type="button"
               onClick={() => handleSelectTab('outfits')}
               className={`flex items-center gap-2 rounded-full px-5 py-2 text-xs font-semibold uppercase tracking-[0.15em] transition-all ${
@@ -539,7 +541,7 @@ export default function Home() {
               >
                 Multi-Site
               </span>
-            </button>
+            </button>}
           </div>
 
           <div className="hidden sm:flex items-center gap-2 text-[11px] text-[#a8a196]">
@@ -614,7 +616,7 @@ export default function Home() {
         )}
 
         {/* Tab 2: Dedicated Outfit Search Aggregator */}
-        {activeTab === 'outfits' && (
+        {outfitSearchEnabled && activeTab === 'outfits' && (
           <OutfitSearch
             activeProfile={activeProfile}
             onSelectGarmentForFitting={handleGarmentFromOutfitSearch}
@@ -665,10 +667,10 @@ export default function Home() {
           <div>
             <div className="flex items-baseline gap-2">
               <span className="font-serif text-2xl tracking-[0.08em] text-[#f4efea]">
-                VÉLORÉ
+                MyTailors
               </span>
               <span className="text-[10px] tracking-[0.2em] uppercase font-semibold text-[#c5a880]">
-                trialRoom.ai
+                Perfect Fit
               </span>
             </div>
             <p className="text-xs text-[#a8a196] mt-1">
@@ -683,12 +685,12 @@ export default function Home() {
             >
               Fit Studio
             </button>
-            <button
+            {outfitSearchEnabled && <button
               onClick={() => handleSelectTab('outfits')}
               className="hover:text-[#f4efea] transition-colors"
             >
               Outfit Search
-            </button>
+            </button>}
             <button
               onClick={() => setIsGuideOpen(true)}
               className="hover:text-[#f4efea] transition-colors"

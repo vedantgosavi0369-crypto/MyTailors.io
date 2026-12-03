@@ -1,4 +1,4 @@
-// trialRoom.ai Chrome Extension - Service Worker (Manifest V3)
+// MyTailors Chrome Extension - Service Worker (Manifest V3)
 
 chrome.runtime.onInstalled.addListener(() => {
   // Set default settings

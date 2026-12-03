@@ -1,4 +1,4 @@
-// trialRoom.ai Chrome Extension Popup Script
+// MyTailors Chrome Extension Popup Script
 
 const DEFAULT_PROFILES = [
   {

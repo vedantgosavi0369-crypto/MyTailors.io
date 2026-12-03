@@ -1,36 +1,90 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MyTailors
 
-## Getting Started
+MyTailors is a mobile-first clothing size finder. Add body measurements once, paste a product link, and get a size recommendation based on the garment's published measurements instead of an unexplained S/M/L guess.
 
-First, run the development server:
+## How it works
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+1. A profile stores body measurements in centimetres and a slim, regular, or loose fit preference.
+2. The server fetches a product page and looks for structured product data and size-chart HTML.
+3. Gemini is used only as a validated fallback parser for messy size-chart text; it never chooses the size.
+4. Deterministic matching code compares garment ease with garment-specific fit ranges.
+5. The result shows the recommended size, alternative, confidence, warnings, and the numbers used.
+
+```mermaid
+flowchart LR
+  Browser[Next.js web app] --> API[App Router API routes]
+  API --> Fetch[Safe product fetcher]
+  Fetch --> Structured[JSON-LD and HTML parser]
+  Structured --> Gemini[Gemini validated fallback]
+  API --> Engine[Deterministic fit engine]
+  Engine --> Result[Size, explanation, confidence]
+  API --> Supabase[(Supabase Auth and Postgres)]
+  Extension[Manifest V3 extension] --> API
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Requirements: Node.js 20+, npm, and (optionally) a Supabase project and Gemini API key.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install
+Copy-Item .env.example .env.local # PowerShell
+npm run dev
+```
 
-## Learn More
+Open `http://localhost:3000`. The UI can run in local guest mode without cloud credentials. Auth, cloud history, and Gemini-backed parsing require the relevant environment variables.
 
-To learn more about Next.js, take a look at the following resources:
+## Environment variables
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Copy `.env.example` to `.env.local` and set values as needed:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`: public Supabase browser credentials.
+- `GEMINI_API_KEY`: server-only Gemini credential. `GOOGLE_API_KEY` is accepted for compatibility.
+- `GEMINI_MODEL`: optional Gemini model override.
+- `NEXT_PUBLIC_ENABLE_OUTFIT_SEARCH`: set to `true` to enable the preserved outfit-search feature; default is `false`.
+- `NEXT_PUBLIC_APP_URL`: app URL used by local integrations and the extension.
 
-## Deploy on Vercel
+Never put a Supabase service-role key or Gemini key in a `NEXT_PUBLIC_*` variable, browser bundle, or extension file.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Commands
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run dev          # development server
+npm run build        # production build
+npm run start        # production server
+npm run lint         # ESLint
+npm run typecheck    # TypeScript without emit
+npm test             # Vitest unit tests
+npm run test:engine  # legacy matching-engine script
+npm run test:parser  # legacy parser script
+```
+
+The existing scripts under `scripts/` and the E2E harness under `tests/e2e/` remain available while coverage is migrated to Vitest.
+
+## Supabase
+
+Apply the forward-only SQL files in `supabase/migrations/` to a Supabase project. The browser only uses the anon key. Server-only operations must use authenticated sessions and a server-side service-role integration when one is introduced; do not expose that key to clients.
+
+## Browser extension
+
+The extension is Manifest V3 and lives in `/extension`. To load it in Chrome:
+
+1. Run the app with `npm run dev`.
+2. Open `chrome://extensions`, enable Developer mode, and choose **Load unpacked**.
+3. Select the repository's `extension` folder.
+4. Open a supported product page and click the MyTailors extension icon.
+5. Use the popup settings to point at `http://localhost:3000` for local development.
+
+The current adapters cover the existing Zara, ASOS, H&M, Levi's, and Uniqlo selectors. Site parsing is best-effort; the web app remains the source of truth.
+
+## Limitations
+
+- Some stores block server-side fetching or render size charts only after JavaScript runs. Those cases need manual chart entry until the pipeline can access a published chart.
+- Fit is an estimate based on measurements and the selected preference; fabric stretch, cut, posture, and personal comfort can change the result.
+- Gemini is optional and only parses structured measurement data. It is not allowed to invent missing values or make the final recommendation.
+- Cloud authentication and data persistence require Supabase configuration. Local guest mode is intended for development and testing.
+- The extension is an unpacked development build and currently has broad shopping-site permissions that will be narrowed as modular site adapters are added.
+
+## Project notes
+
+The implementation audit and decisions are in `docs/AUDIT.md` and `docs/DECISIONS.md`. Product requirements are retained in the root PRD and SRS files.

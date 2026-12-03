@@ -1,4 +1,4 @@
-// trialRoom.ai Chrome Extension - Content Script (Manifest V3)
+// MyTailors Chrome Extension - Content Script (Manifest V3)
 
 function detectGarmentType(title, desc = '') {
   const text = `${title} ${desc}`.toLowerCase();

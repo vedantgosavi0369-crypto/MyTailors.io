@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "trialRoom.ai — Size Finder",
+  "name": "MyTailors — Size Finder",
   "version": "1.0.0",
   "description": "Find your exact clothing size from any shopping site using your real body measurements.",
   "permissions": [
@@ -18,7 +18,7 @@
   ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "trialRoom.ai Size Finder",
+    "default_title": "MyTailors Size Finder",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",
