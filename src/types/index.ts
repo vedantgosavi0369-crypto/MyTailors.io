@@ -60,7 +60,9 @@ export interface GarmentProduct {
   garmentType: GarmentType;
   availableSizes: GarmentSize[];
   hasPublishedMeasurements: boolean;
-  dataSource: 'scraped' | 'ai_extracted' | 'cached' | 'manual';
+  dataSource: 'scraped' | 'ai_extracted' | 'cached' | 'manual' | 'json_ld' | 'html_table' | 'gemini_text' | 'gemini_image' | 'community';
+  measurementBasis?: 'garment_flat' | 'garment_circumference' | 'body_range' | 'unknown';
+  completeness?: number;
   notes?: string;
 }
 
