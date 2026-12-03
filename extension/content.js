@@ -1,5 +1,15 @@
 // MyTailors Chrome Extension - Content Script (Manifest V3)
 
+const SUPPORTED_SITES = {
+  'zara.com': { brand: 'Zara', title: ['h1.product-detail-view__name', 'h1.product-title', 'h1'], sizes: ['.size-item', '.zds-size', 'button[data-size]'] },
+  'asos.com': { brand: 'ASOS', title: ['h1[data-test-id="product-title"]', 'h1'], sizes: ['#selectSize select option', '[data-id="sizeSelect"] option'] },
+  'hm.com': { brand: 'H&M', title: ['h1.product-item-headline', 'h1'], sizes: ['button[data-size]', '.picker-option'] },
+};
+
+function getSiteAdapter(hostname) {
+  return Object.entries(SUPPORTED_SITES).find(([domain]) => hostname.endsWith(domain))?.[1] || null;
+}
+
 function detectGarmentType(title, desc = '') {
   const text = `${title} ${desc}`.toLowerCase();
   if (text.includes('jeans') || text.includes('denim')) return 'jeans';
@@ -21,45 +31,18 @@ function extractProductData() {
   let imageUrl = '';
   let sizes = [];
 
-  // 1. Brand-specific extractions
-  if (hostname.includes('zara.com')) {
-    brand = 'Zara';
-    const titleEl = document.querySelector('h1.product-detail-view__name, h1.product-title, h1');
+  // 1. Supported site adapter extraction
+  const adapter = getSiteAdapter(hostname);
+  if (adapter) {
+    brand = adapter.brand;
+    const titleEl = document.querySelector(adapter.title.join(', '));
     title = titleEl ? titleEl.textContent.trim() : '';
-
-    const imgEl = document.querySelector('.product-detail-images img, meta[property="og:image"]');
+    const imgEl = document.querySelector('meta[property="og:image"], img[src*="product"]');
     imageUrl = imgEl ? (imgEl.src || imgEl.getAttribute('content') || '') : '';
-
-    const sizeNodes = document.querySelectorAll('.size-item, .zds-size, button[data-size], .product-detail-size-selector button');
+    const sizeNodes = document.querySelectorAll(adapter.sizes.join(', '));
     sizeNodes.forEach((node) => {
       const s = node.textContent.trim();
-      if (s && !sizes.includes(s) && !node.classList.contains('disabled')) sizes.push(s);
-    });
-  } else if (hostname.includes('asos.com')) {
-    brand = 'ASOS';
-    const titleEl = document.querySelector('h1[data-test-id="product-title"], h1');
-    title = titleEl ? titleEl.textContent.trim() : '';
-
-    const imgEl = document.querySelector('meta[property="og:image"], .product-gallery img');
-    imageUrl = imgEl ? (imgEl.src || imgEl.getAttribute('content') || '') : '';
-
-    const sizeNodes = document.querySelectorAll('#selectSize select option, [data-id="sizeSelect"] option');
-    sizeNodes.forEach((node) => {
-      const s = node.textContent.trim();
-      if (s && !s.toLowerCase().includes('select') && !sizes.includes(s)) sizes.push(s);
-    });
-  } else if (hostname.includes('hm.com')) {
-    brand = 'H&M';
-    const titleEl = document.querySelector('h1.product-item-headline, h1');
-    title = titleEl ? titleEl.textContent.trim() : '';
-
-    const imgEl = document.querySelector('meta[property="og:image"], .product-detail-main-image-container img');
-    imageUrl = imgEl ? (imgEl.src || imgEl.getAttribute('content') || '') : '';
-
-    const sizeNodes = document.querySelectorAll('button[data-size], .picker-option, .list-item button');
-    sizeNodes.forEach((node) => {
-      const s = node.textContent.trim();
-      if (s && !sizes.includes(s)) sizes.push(s);
+      if (s && !s.toLowerCase().includes('select') && !sizes.includes(s) && !node.classList.contains('disabled')) sizes.push(s);
     });
   }
 

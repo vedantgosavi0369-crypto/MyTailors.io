@@ -9,5 +9,5 @@ export function normalizeProductUrl(rawUrl: string): string {
     if (TRACKING_PARAMS.test(key)) parsed.searchParams.delete(key);
   }
   parsed.searchParams.sort();
-  return parsed.toString().replace(/\/$/, '');
+  return parsed.toString().replace(/\/?(?=\?|$)/, '').replace(/\/$/, '');
 }

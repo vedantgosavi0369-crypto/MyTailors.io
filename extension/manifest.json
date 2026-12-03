@@ -33,11 +33,7 @@
       "matches": [
         "https://*.zara.com/*",
         "https://*.asos.com/*",
-        "https://*.hm.com/*",
-        "https://*.levi.com/*",
-        "https://*.uniqlo.com/*",
-        "http://*/*",
-        "https://*/*"
+        "https://*.hm.com/*"
       ],
       "js": ["content.js"],
       "run_at": "document_idle"
