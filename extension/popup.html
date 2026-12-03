@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>trialRoom.ai</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo-group">
+        <div class="logo-badge">👕</div>
+        <div>
+          <h1 class="logo-text">trialRoom<span>.ai</span></h1>
+          <p class="tagline">Smart Size Matcher</p>
+        </div>
+      </div>
+      <button id="settings-toggle-btn" class="icon-btn" title="Extension Settings" aria-label="Settings">
+        ⚙️
+      </button>
+    </header>
+
+    <!-- Main View -->
+    <main id="main-view">
+      <!-- Loading State -->
+      <div id="loading-state" class="state-card" style="display: none;">
+        <div class="spinner"></div>
+        <p class="state-text">Scanning page and matching size...</p>
+      </div>
+
+      <!-- Error State -->
+      <div id="error-state" class="state-card alert-card" style="display: none;">
+        <p id="error-message">Could not detect a garment product on this page.</p>
+        <button id="retry-btn" class="btn btn-secondary">Retry Scan</button>
+      </div>
+
+      <!-- Detected Product Card -->
+      <div id="product-card" class="product-card">
+        <img id="product-img" src="" alt="Product" class="product-thumb" style="display: none;">
+        <div class="product-info">
+          <span id="product-brand" class="badge-brand">BRAND</span>
+          <h2 id="product-title" class="product-title">Detecting page item...</h2>
+          <span id="product-type" class="badge-type">shirt</span>
+        </div>
+      </div>
+
+      <!-- Profile & Fit Controls -->
+      <div class="controls-card">
+        <div class="control-row">
+          <label for="profile-select">Shopper Profile:</label>
+          <select id="profile-select" class="select-input">
+            <option value="profile-me">Alex (Myself - 98cm chest)</option>
+            <option value="profile-partner">Taylor (Partner - 88cm chest)</option>
+            <option value="profile-dad">Dad (106cm chest)</option>
+          </select>
+        </div>
+
+        <div class="control-row">
+          <label>Fit Preference:</label>
+          <div class="fit-pills">
+            <button type="button" class="pill-btn" data-fit="slim">Slim</button>
+            <button type="button" class="pill-btn active" data-fit="regular">Regular</button>
+            <button type="button" class="pill-btn" data-fit="loose">Relaxed</button>
+          </div>
+        </div>
+
+        <button id="calculate-btn" class="btn btn-primary">Find My Size</button>
+      </div>
+
+      <!-- Recommendation Result Card -->
+      <div id="result-card" class="result-card" style="display: none;">
+        <div class="result-header">
+          <span class="result-label">Recommended Size</span>
+          <span id="confidence-badge" class="badge-confidence">High</span>
+        </div>
+
+        <div class="size-hero">
+          <span id="recommended-size" class="size-large">M</span>
+          <span id="match-score" class="score-pill">88% Match</span>
+        </div>
+
+        <p id="explanation-text" class="explanation-text">
+          Evaluating body vs garment ease...
+        </p>
+
+        <div id="runner-up-row" class="runner-up-row" style="display: none;">
+          <span class="alt-label">Alternative:</span>
+          <span id="runner-up-size" class="alt-value">Size L</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- Settings View (Hidden by default) -->
+    <section id="settings-view" class="settings-view" style="display: none;">
+      <div class="settings-header">
+        <h2>Backend Settings</h2>
+        <button id="settings-close-btn" class="icon-btn" aria-label="Close Settings">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label for="api-url-input">trialRoom Backend API URL:</label>
+        <input type="url" id="api-url-input" class="text-input" placeholder="http://localhost:3000">
+        <p class="field-hint">Default: http://localhost:3000</p>
+      </div>
+
+      <div class="settings-actions">
+        <button id="test-connection-btn" class="btn btn-secondary">Test Connection</button>
+        <button id="save-settings-btn" class="btn btn-primary">Save Settings</button>
+      </div>
+
+      <div id="connection-status" class="connection-status" style="display: none;"></div>
+
+      <button id="reset-settings-btn" class="btn-link">Reset to Defaults</button>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <a href="http://localhost:3000" target="_blank" class="footer-link">Open Full trialRoom.ai App ↗</a>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

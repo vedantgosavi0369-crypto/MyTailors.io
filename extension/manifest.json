@@ -1,0 +1,51 @@
+{
+  "manifest_version": 3,
+  "name": "trialRoom.ai — Size Finder",
+  "version": "1.0.0",
+  "description": "Find your exact clothing size from any shopping site using your real body measurements.",
+  "permissions": [
+    "activeTab",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://*.zara.com/*",
+    "https://*.asos.com/*",
+    "https://*.hm.com/*",
+    "https://*.levi.com/*",
+    "https://*.uniqlo.com/*",
+    "http://localhost:*/*",
+    "http://127.0.0.1:*/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "trialRoom.ai Size Finder",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.zara.com/*",
+        "https://*.asos.com/*",
+        "https://*.hm.com/*",
+        "https://*.levi.com/*",
+        "https://*.uniqlo.com/*",
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
